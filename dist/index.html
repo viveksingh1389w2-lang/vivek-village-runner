@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="VIVEK – THE VILLAGE RUNNER: A vibrant 3D endless runner through Rajasthan, Punjab, Gujarat, Himachal, Kerala, and Uttar Pradesh villages." />
+    <meta name="theme-color" content="#e76f51" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e85820'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23ffd166' stroke='%239a5800' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='bold' text-anchor='middle' fill='%238a3622'%3EV%3C/text%3E%3C/svg%3E" />
+    <title>VIVEK – The Village Runner 🇮🇳</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-Dj4Nahlk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CzXrVF2w.css">
+  </head>
+  <body>
+    <canvas id="gameCanvas" aria-label="Vivek The Village Runner 3D Game"></canvas>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="menuOverlay" class="overlay menu-overlay">
+      <header class="menu-topbar">
+        <div class="stat-pills">
+          <div class="pill coin-pill" id="menuCoinPill" title="Total Coins">
+            <span class="coin-dot" aria-hidden="true">₹</span>
+            <span id="menuCoins">150</span>
+          </div>
+          <div class="pill score-pill" title="Best Score">
+            <span class="pill-label">BEST</span>
+            <span id="menuBestScore">0</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="dailyBtn" class="icon-btn daily-btn" title="Daily Rewards" aria-label="Daily Rewards">
+            <span class="btn-glyph">🎁</span>
+            <span id="dailyDot" class="notify-dot hidden"></span>
+          </button>
+          <button id="muteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+            <span id="muteGlyph" class="btn-glyph">🔊</span>
+          </button>
+          <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+            <span class="btn-glyph">⚙️</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="menu-brand">
+        <div class="tricolor-ribbon" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <h1 class="game-title">VIVEK</h1>
+        <p class="game-subtitle">THE VILLAGE RUNNER</p>
+        <div class="world-badge" id="menuWorldBadge">Rajasthan Village</div>
+      </div>
+
+      <footer class="menu-dock">
+        <div class="dock-secondary">
+          <button id="worldsBtn" class="nav-btn">
+            <span class="nav-icon">🗺️</span>
+            <span>Worlds</span>
+          </button>
+          <button id="outfitsBtn" class="nav-btn">
+            <span class="nav-icon">👕</span>
+            <span>Outfits</span>
+          </button>
+          <button id="shopBtn" class="nav-btn">
+            <span class="nav-icon">⚡</span>
+            <span>Upgrades</span>
+          </button>
+        </div>
+        <button id="playBtn" class="play-btn">
+          <span>PLAY</span>
+          <span class="play-arrow" aria-hidden="true">▶</span>
+        </button>
+        <p class="controls-hint">Arrow Keys / WASD / Space · Swipe on Mobile</p>
+      </footer>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hudOverlay" class="overlay hud-overlay hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-score-box">
+            <div class="hud-score" id="hudScore">0</div>
+            <div class="hud-subrow">
+              <span id="hudDistance">0 m</span>
+              <span class="hud-sep">·</span>
+              <span id="hudSpeed">26 km/h</span>
+              <span id="hudCombo" class="hud-combo hidden">×2</span>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="pill coin-pill hud-coin-pill">
+            <span class="coin-dot" aria-hidden="true">₹</span>
+            <span id="hudCoins">0</span>
+          </div>
+          <button id="pauseBtn" class="icon-btn hud-pause-btn" aria-label="Pause Game" title="Pause">
+            <span>❚❚</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="powerupBar" class="powerup-bar" aria-live="polite"></div>
+      <div id="toastBanner" class="toast-banner hidden"></div>
+
+      <!-- Subtle touch pad helper shown only on small touch devices -->
+      <div class="touch-quick-hint" id="touchHint">
+        <button class="touch-mini" data-act="left" aria-label="Move Left">◀</button>
+        <div class="touch-mid">
+          <button class="touch-mini" data-act="jump" aria-label="Jump">▲</button>
+          <button class="touch-mini" data-act="slide" aria-label="Slide">▼</button>
+        </div>
+        <button class="touch-mini" data-act="right" aria-label="Move Right">▶</button>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pauseOverlay" class="overlay modal-backdrop hidden">
+      <div class="modal-card compact-card">
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-subtitle" id="pauseWorldLabel">Rajasthan Village</p>
+        <div class="modal-actions-col">
+          <button id="resumeBtn" class="primary-btn">RESUME</button>
+          <button id="pauseRestartBtn" class="secondary-btn">RESTART</button>
+          <button id="pauseHomeBtn" class="ghost-btn">HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="gameoverOverlay" class="overlay modal-backdrop hidden">
+      <div class="modal-card gameover-card">
+        <div id="newBestTag" class="new-best-tag hidden">NEW BEST!</div>
+        <h2 class="modal-title">RUN COMPLETE</h2>
+        <p id="goUnlockNote" class="unlock-note hidden"></p>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-k">SCORE</span>
+            <span class="stat-v" id="goScore">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-k">BEST</span>
+            <span class="stat-v" id="goBest">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-k">DISTANCE</span>
+            <span class="stat-v" id="goDistance">0 m</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-k">COINS</span>
+            <span class="stat-v coin-text" id="goCoins">+0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions-row">
+          <button id="goHomeBtn" class="secondary-btn">HOME</button>
+          <button id="goRestartBtn" class="primary-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORLD SELECT MODAL -->
+    <div id="worldsModal" class="overlay modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">VILLAGE WORLDS</h2>
+            <p class="modal-subtitle">Explore India’s iconic rural landscapes</p>
+          </div>
+          <button class="close-btn" data-close="worldsModal" aria-label="Close">✕</button>
+        </div>
+        <div id="worldsGrid" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- CHARACTER OUTFITS MODAL -->
+    <div id="outfitsModal" class="overlay modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">VIVEK’S OUTFITS</h2>
+            <p class="modal-subtitle">Pick a style and watch Vivek update live</p>
+          </div>
+          <button class="close-btn" data-close="outfitsModal" aria-label="Close">✕</button>
+        </div>
+        <div id="outfitsGrid" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- SHOP / POWER-UP UPGRADES MODAL -->
+    <div id="shopModal" class="overlay modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">VILLAGE SHOP</h2>
+            <p class="modal-subtitle">Extend power-up durations using golden coins</p>
+          </div>
+          <button class="close-btn" data-close="shopModal" aria-label="Close">✕</button>
+        </div>
+        <div id="shopGrid" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- DAILY REWARDS MODAL -->
+    <div id="dailyModal" class="overlay modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title">DAILY REWARDS</h2>
+            <p class="modal-subtitle">Come back every day for bonus coins</p>
+          </div>
+          <button class="close-btn" data-close="dailyModal" aria-label="Close">✕</button>
+        </div>
+        <div id="dailyGrid" class="daily-grid"></div>
+        <button id="claimDailyBtn" class="primary-btn full-width">CLAIM REWARD</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="overlay modal-backdrop hidden">
+      <div class="modal-card compact-card">
+        <div class="modal-header">
+          <h2 class="modal-title">SETTINGS</h2>
+          <button class="close-btn" data-close="settingsModal" aria-label="Close">✕</button>
+        </div>
+
+        <div class="setting-row">
+          <span>Folk Music</span>
+          <button id="toggleMusicBtn" class="toggle-btn on">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <button id="toggleSfxBtn" class="toggle-btn on">ON</button>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Lighting Mood</span>
+          <div class="segment-group" id="lightingGroup">
+            <button class="seg-btn" data-light="day">Daylight</button>
+            <button class="seg-btn" data-light="sunset">Sunset</button>
+            <button class="seg-btn" data-light="festival">Festival</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Graphics Quality</span>
+          <div class="segment-group" id="qualityGroup">
+            <button class="seg-btn" data-qual="auto">Auto</button>
+            <button class="seg-btn" data-qual="high">High</button>
+            <button class="seg-btn" data-qual="low">Low</button>
+          </div>
+        </div>
+
+        <button id="resetProgressBtn" class="ghost-btn danger-text full-width">Reset Save Data</button>
+      </div>
+    </div>
+
+  </body>
+</html>
